@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { BarChart3, Bell, ChefHat, ClipboardList, ExternalLink, LayoutGrid, Lock, LogOut, QrCode, Receipt, Settings as Cog, UtensilsCrossed, Volume2, VolumeX, X } from "lucide-react";
 import type { Call, MenuData, Order } from "@/lib/types";
+import { accentVars } from "@/lib/format";
 import Dashboard from "./Dashboard";
 import Orders from "./Orders";
 import MenuManager from "./MenuManager";
@@ -185,7 +186,7 @@ export default function AdminApp({ initialMenu }: { initialMenu: MenuData }) {
 
   return (
     <AdminCtx.Provider value={{ menu, setMenu, saveMenu, live, refresh, setStatus, closeCall, toast, go }}>
-      <div className="min-h-dvh bg-cream lg:flex">
+      <div className="min-h-dvh bg-cream lg:flex" style={accentVars(menu.settings.accent)}>
         {/* Sidebar (desktop) */}
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-white p-4 lg:flex">
           <Brand name={menu.settings.name} />

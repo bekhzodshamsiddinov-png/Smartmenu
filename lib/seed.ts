@@ -1,177 +1,224 @@
-import type { MenuData } from "./types";
+import type { Addon, Item, MenuData, T3 } from "./types";
 
-const IMG = (id: string) => `https://cdn.magicpatterns.com/patterns/generated-images/${id}.jpg`;
+/** Holland — Fries & Cheese. Data taken from the restaurant's printed menu (MENU_HOLLAND_uzb.psd). */
 
-const non = { id: "a-non", name: { uz: "Tandir non", ru: "Лепёшка", en: "Tandir bread" }, price: 4000 };
-const sauce = { id: "a-sauce", name: { uz: "Achchiq sous", ru: "Острый соус", en: "Hot sauce" }, price: 3000 };
-const salad = { id: "a-salad", name: { uz: "Achchiq-chuchuk", ru: "Ачичук", en: "Achichuk salad" }, price: 12000 };
-const tea = { id: "a-tea", name: { uz: "Ko'k choy", ru: "Зелёный чай", en: "Green tea" }, price: 8000 };
-const onion = { id: "a-onion", name: { uz: "Piyoz va ko'kat", ru: "Лук и зелень", en: "Onion & herbs" }, price: 2000 };
-const cream = { id: "a-cream", name: { uz: "Qaymoq", ru: "Сметана", en: "Sour cream" }, price: 4000 };
+const P = (slug: string) => `/holland/${slug}.jpg`;
+const M = (slug: string) => `/models/holland/${slug}.glb`;
+
+const sauce = (id: string, uz: string, ru: string, en: string): Addon => ({ id, name: { uz, ru, en }, price: 5000 });
+const S_BERLIN = sauce("a-berlin", "Berlin sous", "Соус Берлин", "Berlin sauce");
+const S_BURGER = sauce("a-burger", "Burger sous", "Бургер-соус", "Burger sauce");
+const S_BBQ = sauce("a-bbq", "BBQ sous", "Соус BBQ", "BBQ sauce");
+const S_TRUFFLE = sauce("a-truffle", "Truffel mayo", "Трюфельный майонез", "Truffle mayo");
+const S_KETCHUP = sauce("a-ketchup", "Mayonez / ketchup", "Майонез / кетчуп", "Mayo / ketchup");
+const ALL_SAUCES = [S_BERLIN, S_BURGER, S_BBQ, S_TRUFFLE, S_KETCHUP];
+
+const t = (uz: string, ru: string, en: string): T3 => ({ uz, ru, en });
+const why = (itemId: string, uz: string, ru: string, en: string) => ({ itemId, reason: t(uz, ru, en) });
+
+type Base = Omit<Item, "available" | "badges" | "image" | "model3d"> & { badges?: Item["badges"]; slug: string };
+const item = ({ slug, badges = [], ...rest }: Base): Item => ({
+  ...rest,
+  badges,
+  image: P(slug),
+  model3d: M(slug),
+  available: true,
+});
+
+const items: Item[] = [
+  /* ---- Fri konusda ---- */
+  item({
+    id: "h-fries-classic", slug: "fries-classic", categoryId: "c-cone", sort: 1,
+    name: t("Fries Holland Classic", "Fries Holland Classic", "Fries Holland Classic"),
+    desc: t("Kartoshka fri, sous, trufelli mayonez", "Картофель фри, соус, трюфельный майонез", "French fries, sauce, truffle mayo"),
+    price: 28000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-berlin", "Friga Holland firma sousi", "Фирменный соус к фри", "Our signature sauce for fries"),
+  }),
+  item({
+    id: "h-fries-spicy", slug: "fries-spicy", categoryId: "c-cone", sort: 2,
+    name: t("Fries Holland Spicy", "Fries Holland Spicy", "Fries Holland Spicy"),
+    desc: t("Kartoshka fri, achchiq sous, xalapenyo", "Картофель фри, острый соус, халапеньо", "French fries, hot sauce, jalapeño"),
+    price: 32000, addons: ALL_SAUCES, badges: ["spicy"],
+    suggest: why("h-sauce-mayo", "Achchiqni mayin mayonez yumshatadi", "Майонез смягчит остроту", "Creamy mayo cools the heat"),
+  }),
+  item({
+    id: "h-fries-sausage", slug: "fries-sausage", categoryId: "c-cone", sort: 3,
+    name: t("Fries Holland Sausage", "Fries Holland Sausage", "Fries Holland Sausage"),
+    desc: t("Kartoshka fri, sous, mayonez, ketchup, sosiska", "Картофель фри, соус, майонез, кетчуп, сосиска", "French fries, sauce, mayo, ketchup, sausage"),
+    price: 28000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-bbq", "Sosiskaga dudlangan BBQ sousi", "К сосиске — копчёный соус BBQ", "Smoky BBQ sauce for the sausage"),
+  }),
+  item({
+    id: "h-fries-chicken-stick", slug: "fries-chicken-stick", categoryId: "c-cone", sort: 4,
+    name: t("Holland Chicken Stick", "Holland Chicken Stick", "Holland Chicken Stick"),
+    desc: t("Kartoshka fri, sous, trufelli mayonez, tovuq", "Картофель фри, соус, трюфельный майонез, курица", "French fries, sauce, truffle mayo, chicken"),
+    price: 39000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-burger", "Tovuqqa Holland burger sousi", "К курице — фирменный бургер-соус", "Our burger sauce suits the chicken"),
+  }),
+  item({
+    id: "h-fries-special", slug: "fries-special", categoryId: "c-cone", sort: 5,
+    name: t("Fries Holland Special", "Fries Holland Special", "Fries Holland Special"),
+    desc: t("Kartoshka fri, mol go'shti, aysberg, rukkola, xalapenyo, Berlin burger sousi", "Картофель фри, говядина, айсберг, руккола, халапеньо, соус Berlin burger", "French fries, beef, iceberg, rocket, jalapeño, Berlin burger sauce"),
+    price: 38000, addons: ALL_SAUCES, badges: ["spicy"],
+    suggest: why("h-sauce-truffle", "Go'shtga trufelli mayonez juda mos", "К говядине — трюфельный майонез", "Truffle mayo goes well with beef"),
+  }),
+
+  /* ---- Loaded fri ---- */
+  item({
+    id: "h-loaded-cheese", slug: "loaded-cheese", categoryId: "c-loaded", sort: 1,
+    name: t("Loaded Cheese", "Loaded Cheese", "Loaded Cheese"),
+    desc: t("Kartoshka fri, parmezan pishlog'i, sous, trufelli mayonez", "Картофель фри, пармезан, соус, трюфельный майонез", "French fries, parmesan, sauce, truffle mayo"),
+    price: 33000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-truffle", "Parmezan va trufel bir-biriga juda mos", "Пармезан и трюфель — идеальная пара", "Parmesan and truffle belong together"),
+  }),
+  item({
+    id: "h-loaded-chicken", slug: "loaded-chicken", categoryId: "c-loaded", sort: 2,
+    name: t("Loaded Chicken", "Loaded Chicken", "Loaded Chicken"),
+    desc: t("Kartoshka fri, BBQ tovuq, mozarella pishlog'i, ko'k piyoz", "Картофель фри, курица BBQ, моцарелла, зелёный лук", "French fries, BBQ chicken, mozzarella, spring onion"),
+    price: 39000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-bbq", "BBQ tovuqqa qo'shimcha BBQ sousi", "Ещё соуса BBQ к курице", "Extra BBQ sauce for the chicken"),
+  }),
+  item({
+    id: "h-loaded-sausage", slug: "loaded-sausage", categoryId: "c-loaded", sort: 3,
+    name: t("Loaded Sausage", "Loaded Sausage", "Loaded Sausage"),
+    desc: t("Kartoshka fri, sosiska, piyoz, sous, ketchup, trufelli mayonez", "Картофель фри, сосиска, лук, соус, кетчуп, трюфельный майонез", "French fries, sausage, onion, sauce, ketchup, truffle mayo"),
+    price: 28000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-mayo-ketchup", "Klassik mayonez va ketchup", "Классика: майонез и кетчуп", "Classic mayo and ketchup"),
+  }),
+  item({
+    id: "h-loaded-fries", slug: "loaded-fries", categoryId: "c-loaded", sort: 4,
+    name: t("Loaded Fries", "Loaded Fries", "Loaded Fries"),
+    desc: t("Kartoshka fri, qiyma, aysberg, qizil karam, pomidor, bodring, piyoz, xalapenyo, Berlin burger sousi", "Картофель фри, фарш, айсберг, красная капуста, помидор, огурец, лук, халапеньо, соус Berlin burger", "French fries, minced beef, iceberg, red cabbage, tomato, cucumber, onion, jalapeño, Berlin burger sauce"),
+    price: 39000, addons: ALL_SAUCES, badges: ["spicy"],
+    suggest: why("h-sauce-berlin", "Yana bir porsiya Berlin sousi", "Ещё порция соуса Berlin", "One more Berlin sauce"),
+  }),
+  item({
+    id: "h-loaded-teriyaki", slug: "loaded-teriyaki", categoryId: "c-loaded", sort: 5,
+    name: t("Loaded Teriyaki BBQ", "Loaded Teriyaki BBQ", "Loaded Teriyaki BBQ"),
+    desc: t("Kartoshka fri, qarsildoq tovuq, teriyaki sousi, BBQ sousi, mayonez, kunjut", "Картофель фри, хрустящая курица, соус терияки, соус BBQ, майонез, кунжут", "French fries, crispy chicken, teriyaki sauce, BBQ sauce, mayo, sesame"),
+    price: 35000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-mayo", "Teriyakiga mayin mayonez", "К терияки — нежный майонез", "Creamy mayo with teriyaki"),
+  }),
+
+  /* ---- Box ---- */
+  item({
+    id: "h-box-chicken-cheese", slug: "box-chicken-cheese", categoryId: "c-box", sort: 1,
+    name: t("Box Chicken Cheese", "Box Chicken Cheese", "Box Chicken Cheese"),
+    desc: t("Kartoshka fri, BBQ tovuq, pishloq, Berlin burger sousi", "Картофель фри, курица BBQ, сыр, соус Berlin burger", "French fries, BBQ chicken, cheese, Berlin burger sauce"),
+    price: 55000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-bbq", "BBQ tovuqqa BBQ sousi", "К курице BBQ — соус BBQ", "BBQ sauce for the BBQ chicken"),
+  }),
+  item({
+    id: "h-box-beef-rice", slug: "box-beef-rice", categoryId: "c-box", sort: 2,
+    name: t("Box Beef Rice", "Box Beef Rice", "Box Beef Rice"),
+    desc: t("Aysberg, qizil karam, piyoz, pomidor, bodring, guruch, Berlin burger sousi", "Айсберг, красная капуста, лук, помидор, огурец, рис, соус Berlin burger", "Iceberg, red cabbage, onion, tomato, cucumber, rice, Berlin burger sauce"),
+    price: 68000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-berlin", "Guruchga qo'shimcha Berlin sousi", "Ещё соуса Berlin к рису", "Extra Berlin sauce for the rice"),
+  }),
+  item({
+    id: "h-box-beef", slug: "box-beef", categoryId: "c-box", sort: 3,
+    name: t("Box Beef", "Box Beef", "Box Beef"),
+    desc: t("Kartoshka fri, mol go'shti, aysberg, qizil karam, pomidor, bodring, piyoz, Berlin burger sousi", "Картофель фри, говядина, айсберг, красная капуста, помидор, огурец, лук, соус Berlin burger", "French fries, beef, iceberg, red cabbage, tomato, cucumber, onion, Berlin burger sauce"),
+    price: 68000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-truffle", "Mol go'shtiga trufelli mayonez", "К говядине — трюфельный майонез", "Truffle mayo with the beef"),
+  }),
+  item({
+    id: "h-box-crispy-chicken", slug: "box-crispy-chicken", categoryId: "c-box", sort: 4,
+    name: t("Box Crispy Chicken", "Box Crispy Chicken", "Box Crispy Chicken"),
+    desc: t("Kartoshka fri, tovuq stripslari, Berlin burger sousi, trufelli mayonez, ketchup", "Картофель фри, куриные стрипсы, соус Berlin burger, трюфельный майонез, кетчуп", "French fries, chicken strips, Berlin burger sauce, truffle mayo, ketchup"),
+    price: 45000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-burger", "Stripslarga burger sousi", "К стрипсам — бургер-соус", "Burger sauce for the strips"),
+  }),
+
+  /* ---- Burger va chiabatta ---- */
+  item({
+    id: "h-chicken-burger", slug: "chicken-burger", categoryId: "c-burger", sort: 1,
+    name: t("Chicken Burger", "Chicken Burger", "Chicken Burger"),
+    desc: t("Tovuq stripslari, aysberg, tuzlangan bodring, piyoz, Berlin burger sousi", "Куриные стрипсы, айсберг, маринованный огурец, лук, соус Berlin burger", "Chicken strips, iceberg, pickles, onion, Berlin burger sauce"),
+    price: 35000, addons: ALL_SAUCES,
+    suggest: why("h-fries-classic", "Burgerga fri bo'lmasa bo'lmaydi", "Бургер без фри — не бургер", "A burger needs fries"),
+  }),
+  item({
+    id: "h-ciabatta-chicken", slug: "ciabatta-chicken", categoryId: "c-burger", sort: 2,
+    name: t("Ciabatta Chicken", "Ciabatta Chicken", "Ciabatta Chicken"),
+    desc: t("Chiabatta noni, BBQ tovuq, pishloq, Berlin burger sousi", "Чиабатта, курица BBQ, сыр, соус Berlin burger", "Ciabatta, BBQ chicken, cheese, Berlin burger sauce"),
+    price: 38000, addons: ALL_SAUCES,
+    suggest: why("h-fries-classic", "Chiabattaga klassik fri", "К чиабатте — классический фри", "Classic fries with the ciabatta"),
+  }),
+  item({
+    id: "h-ciabatta-beef", slug: "ciabatta-beef", categoryId: "c-burger", sort: 3,
+    name: t("Ciabatta Beef", "Ciabatta Beef", "Ciabatta Beef"),
+    desc: t("Chiabatta noni, mol go'shti, aysberg, qizil karam, bodring, pomidor, piyoz, Berlin burger va BBQ sousi", "Чиабатта, говядина, айсберг, красная капуста, огурец, помидор, лук, соусы Berlin burger и BBQ", "Ciabatta, beef, iceberg, red cabbage, cucumber, tomato, onion, Berlin burger and BBQ sauces"),
+    price: 55000, addons: ALL_SAUCES,
+    suggest: why("h-fries-spicy", "Go'shtli chiabattaga achchiq fri", "К говяжьей чиабатте — острый фри", "Spicy fries with the beef ciabatta"),
+  }),
+
+  /* ---- Hot-dog ---- */
+  item({
+    id: "h-fries-dog", slug: "fries-dog", categoryId: "c-dog", sort: 1,
+    name: t("Fries-Dog", "Fries-Dog", "Fries-Dog"),
+    desc: t("Kartoshka fri, amerikano sosiskasi, trufelli mayonez, ketchup", "Картофель фри, американская сосиска, трюфельный майонез, кетчуп", "French fries, American sausage, truffle mayo, ketchup"),
+    price: 32000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-bbq", "Hot-dogga BBQ sousi", "К хот-догу — соус BBQ", "BBQ sauce for the hot dog"),
+  }),
+  item({
+    id: "h-kebab-dog", slug: "kebab-dog", categoryId: "c-dog", sort: 2,
+    name: t("Kebab-Dog", "Kebab-Dog", "Kebab-Dog"),
+    desc: t("Kartoshka fri, kabob, BBQ sousi, trufelli mayonez, ketchup", "Картофель фри, кебаб, соус BBQ, трюфельный майонез, кетчуп", "French fries, kebab, BBQ sauce, truffle mayo, ketchup"),
+    price: 36000, addons: ALL_SAUCES,
+    suggest: why("h-sauce-berlin", "Kabobga Berlin sousi", "К кебабу — соус Berlin", "Berlin sauce for the kebab"),
+  }),
+  item({
+    id: "h-chicken-stick", slug: "chicken-stick", categoryId: "c-dog", sort: 3,
+    name: t("Chicken Stick", "Chicken Stick", "Chicken Stick"),
+    desc: t("Tovuq, pishloq, suxari, trufelli mayonez, burger sousi", "Курица, сыр, сухари, трюфельный майонез, бургер-соус", "Chicken, cheese, breadcrumbs, truffle mayo, burger sauce"),
+    price: 28000, addons: ALL_SAUCES,
+    suggest: why("h-fries-classic", "Chicken stickka fri", "К чикен-стику — фри", "Fries with the chicken stick"),
+  }),
+
+  /* ---- Souslar ---- */
+  ...([
+    ["h-sauce-berlin", "sauce-berlin", "Berlin sous", "Соус Berlin", "Berlin sauce", "Holland signature sousi", "Фирменный соус Holland", "Holland signature sauce"],
+    ["h-sauce-burger", "sauce-burger", "Burger sous", "Бургер-соус", "Burger sauce", "Holland signature sousi", "Фирменный соус Holland", "Holland signature sauce"],
+    ["h-sauce-mayo-ketchup", "sauce-mayo-ketchup", "Mayonez / Ketchup", "Майонез / Кетчуп", "Mayo / Ketchup", "Klassik juftlik", "Классическая пара", "The classic pair"],
+    ["h-sauce-bbq", "sauce-bbq", "BBQ sous", "Соус BBQ", "BBQ sauce", "Holland signature sousi", "Фирменный соус Holland", "Holland signature sauce"],
+    ["h-sauce-truffle", "sauce-truffle", "Truffel mayo", "Трюфельный майонез", "Truffle mayo", "Trufelli mayonez", "Майонез с трюфелем", "Truffle mayonnaise"],
+    ["h-sauce-mayo", "sauce-mayo", "Mayonez", "Майонез", "Mayonnaise", "Klassik mayonez", "Классический майонез", "Classic mayonnaise"],
+  ] as const).map(([id, slug, uz, ru, en, duz, dru, den], i) =>
+    item({ id, slug, categoryId: "c-sauce", sort: i + 1, name: t(uz, ru, en), desc: t(duz, dru, den), price: 5000, weight: "40 g" })
+  ),
+];
 
 export const seedMenu: MenuData = {
   version: 1,
   settings: {
-    name: "Rayhon",
-    tagline: { uz: "Milliy taomlar oshxonasi", ru: "Национальная кухня", en: "Uzbek national cuisine" },
-    logo: "🌿",
-    cover: "/food/cover.jpg",
-    phone: "+998 90 123 45 67",
-    address: "Namangan sh., Navoiy ko'chasi, 12",
-    hours: "09:00 – 23:00",
+    name: "Holland",
+    tagline: { uz: "Fries & Cheese · Made in Amsterdam", ru: "Fries & Cheese · Made in Amsterdam", en: "Fries & Cheese · Made in Amsterdam" },
+    logo: "/holland/logo.jpg",
+    cover: "/holland/cover.jpg",
+    phone: "+998 90 699 95 95",
+    address: "",
+    hours: "",
     currency: "so'm",
-    serviceFee: 10,
-    wifi: "Rayhon_Guest · 12345678",
-    instagram: "rayhon.uz",
-    telegram: "rayhon_uz",
-    accent: "#E8590C",
+    serviceFee: 0,
+    wifi: "",
+    instagram: "",
+    telegram: "",
+    accent: "#1F6B5C",
     payments: { cash: true, card: true, click: true, payme: true },
     ordering: true,
     mode: "restaurant",
-    telegramOrder: "rayhon_uz",
+    telegramOrder: "",
     theme: "light",
   },
   categories: [
-    { id: "c-milliy", name: { uz: "Milliy taomlar", ru: "Национальные", en: "National dishes" }, emoji: "🍛", sort: 1, active: true },
-    { id: "c-kabob", name: { uz: "Kaboblar", ru: "Шашлыки", en: "Kebabs" }, emoji: "🍢", sort: 2, active: true },
-    { id: "c-shorva", name: { uz: "Sho'rvalar", ru: "Супы", en: "Soups" }, emoji: "🥣", sort: 3, active: true },
-    { id: "c-salat", name: { uz: "Salatlar", ru: "Салаты", en: "Salads" }, emoji: "🥗", sort: 4, active: true },
-    { id: "c-ichimlik", name: { uz: "Ichimliklar", ru: "Напитки", en: "Drinks" }, emoji: "🥤", sort: 5, active: true },
-    { id: "c-desert", name: { uz: "Desertlar", ru: "Десерты", en: "Desserts" }, emoji: "🍰", sort: 6, active: true },
+    { id: "c-cone", name: { uz: "Fri konusda", ru: "Фри в рожке", en: "Fries in a cone" }, emoji: "🍟", sort: 1, active: true },
+    { id: "c-loaded", name: { uz: "Loaded fri", ru: "Loaded фри", en: "Loaded fries" }, emoji: "🧀", sort: 2, active: true },
+    { id: "c-box", name: { uz: "Box", ru: "Боксы", en: "Boxes" }, emoji: "🥡", sort: 3, active: true },
+    { id: "c-burger", name: { uz: "Burger va chiabatta", ru: "Бургер и чиабатта", en: "Burger & ciabatta" }, emoji: "🍔", sort: 4, active: true },
+    { id: "c-dog", name: { uz: "Hot-dog", ru: "Хот-доги", en: "Hot dogs" }, emoji: "🌭", sort: 5, active: true },
+    { id: "c-sauce", name: { uz: "Signature souslar", ru: "Фирменные соусы", en: "Signature sauces" }, emoji: "🥣", sort: 6, active: true },
   ],
-  items: [
-    {
-      id: "i-osh", model3d: "/models/osh.glb", categoryId: "c-milliy", sort: 1, available: true, serves: "1 kishi", stock: 24, suggest: { itemId: "i-achchiq", reason: { uz: "Oshning eng yaxshi hamrohi — yangi achchiq-chuchuk", ru: "Лучший спутник плова — свежий ачичук", en: "Plov's best friend — fresh achichuk salad" } },
-      name: { uz: "To'y oshi", ru: "Свадебный плов", en: "Wedding plov" },
-      desc: { uz: "Devzira guruch, sariq sabzi, qo'y go'shti, no'xat va sarimsoq bilan qozonda damlangan", ru: "Рис девзира, жёлтая морковь, баранина, нут и чеснок — томлёный в казане", en: "Devzira rice, yellow carrots, lamb, chickpeas and garlic slow-cooked in a kazan" },
-      price: 45000, image: "/food/osh.jpg", badges: ["hit", "chef", "halal"], weight: "450 g", kcal: 780, time: 10,
-      sizes: [
-        { id: "s-1", name: { uz: "1 porsiya", ru: "1 порция", en: "1 portion" }, price: 0 },
-        { id: "s-15", name: { uz: "1.5 porsiya", ru: "1.5 порции", en: "1.5 portion" }, price: 20000 },
-      ],
-      addons: [non, salad, tea, { id: "a-meat", name: { uz: "Qo'shimcha go'sht", ru: "Доп. мясо", en: "Extra meat" }, price: 15000 }],
-    },
-    {
-      id: "i-lagmon", model3d: "/models/lagmon.glb", categoryId: "c-milliy", sort: 2, available: true, serves: "1 kishi", suggest: { itemId: "i-choy", reason: { uz: "Lag'mondan keyin issiq ko'k choy", ru: "После лагмана — горячий зелёный чай", en: "Hot green tea after lagman" } },
-      name: { uz: "Qo'l lag'mon", ru: "Лагман ручной", en: "Hand-pulled lagman" },
-      desc: { uz: "Qo'lda cho'zilgan xamir, mol go'shti va sabzavotli quyuq sous", ru: "Тянутая лапша, говядина и густой овощной соус", en: "Hand-pulled noodles, beef and rich vegetable sauce" },
-      price: 38000, image: "/food/lagmon.jpg", badges: ["hit", "spicy"], weight: "400 g", kcal: 620, time: 15,
-      addons: [non, sauce],
-    },
-    {
-      id: "i-manti", model3d: "/models/manti.glb", categoryId: "c-milliy", sort: 3, available: true, serves: "1 kishi", stock: 3,
-      name: { uz: "Manti", ru: "Манты", en: "Manti dumplings" },
-      desc: { uz: "Bug'da pishirilgan, qo'y go'shti va piyozli, qaymoq bilan", ru: "На пару, с бараниной и луком, со сметаной", en: "Steamed, lamb and onion filling, served with sour cream" },
-      price: 32000, image: "/food/manti.jpg", badges: [], weight: "5 dona", kcal: 540, time: 20,
-      addons: [cream, sauce],
-    },
-    {
-      id: "i-somsa", model3d: "/models/somsa.glb", categoryId: "c-milliy", sort: 4, available: true, stock: 6, suggest: { itemId: "i-choy", reason: { uz: "Issiq somsa + choynak choy — klassika", ru: "Горячая самса + чайник чая — классика", en: "Hot samsa + a pot of tea — a classic" } },
-      name: { uz: "Tandir somsa", ru: "Самса тандырная", en: "Tandir samsa" },
-      desc: { uz: "Qatlama xamir, sersuv go'sht va piyoz, kunjut sepilgan", ru: "Слоёное тесто, сочное мясо и лук, кунжут", en: "Flaky dough, juicy meat and onion, sesame seeds" },
-      price: 12000, image: "/food/somsa.jpg", badges: ["new"], weight: "1 dona", kcal: 380, time: 5,
-      addons: [tea],
-    },
-    {
-      id: "i-qozon", model3d: "/models/qozon.glb", categoryId: "c-milliy", sort: 5, available: true, serves: "2 kishi", suggest: { itemId: "i-kompot", reason: { uz: "Yog'li taomga sovuq uy kompoti", ru: "К сытному блюду — холодный компот", en: "Cold compote pairs with rich food" } },
-      name: { uz: "Qozon kabob", ru: "Казан-кебаб", en: "Kazan kebab" },
-      desc: { uz: "Qo'y qovurg'asi, qizartirilgan kartoshka va piyoz halqalari", ru: "Бараньи рёбрышки, жареный картофель и луковые кольца", en: "Lamb ribs with crispy potatoes and onion rings" },
-      price: 65000, image: "/food/qozon.jpg", badges: ["chef", "halal"], weight: "500 g", kcal: 920, time: 25,
-      addons: [non, salad],
-    },
-    {
-      id: "i-shashlik", model3d: "/models/shashlik.glb", categoryId: "c-kabob", sort: 1, available: true, serves: "1 six", suggest: { itemId: "i-non", reason: { uz: "Kabob issiq tandir nonsiz bo'lmaydi", ru: "Шашлык без горячей лепёшки — не шашлык", en: "Kebab needs hot tandir bread" } },
-      name: { uz: "Qo'y go'shti kabob", ru: "Шашлык из баранины", en: "Lamb shashlik" },
-      desc: { uz: "Ko'mirda pishirilgan yumshoq qo'y go'shti, piyoz va non bilan", ru: "Мягкая баранина на углях, с луком и лепёшкой", en: "Tender charcoal-grilled lamb with onions and bread" },
-      price: 22000, image: "/food/shashlik.jpg", badges: ["hit", "smoky", "halal"], weight: "1 six", kcal: 310, time: 15,
-      addons: [onion, non, sauce],
-    },
-    {
-      id: "i-tovuq", model3d: "/models/tovuq.glb", categoryId: "c-kabob", sort: 2, available: true, serves: "2–3 kishi", suggest: { itemId: "i-limonad", reason: { uz: "Kabobga muzdek yalpizli limonad", ru: "К шашлыку — ледяной мятный лимонад", en: "Ice-cold mint lemonade with kebabs" } },
-      name: { uz: "Tovuq kabob assorti", ru: "Ассорти из курицы", en: "Chicken kebab platter" },
-      desc: { uz: "Tovuq va lula kabob, grilda pishgan pomidor va qalampir", ru: "Курица и люля, овощи гриль", en: "Chicken and lula kebab with grilled vegetables" },
-      price: 48000, image: "/food/tovuq.jpg", badges: ["new"], weight: "600 g", kcal: 720, time: 20,
-      addons: [non, sauce],
-    },
-    {
-      id: "i-lula", model3d: "/models/lula.glb", categoryId: "c-kabob", sort: 3, available: true, suggest: { itemId: "i-achchiq", reason: { uz: "Lulaga yengil salat", ru: "К люля — лёгкий салат", en: "A light salad with lula" } },
-      name: { uz: "Lula kabob", ru: "Люля-кебаб", en: "Lula kebab" },
-      desc: { uz: "Qiyma qo'y go'shti, sumakli piyoz va pomidor sous", ru: "Рубленая баранина, лук с сумахом, томатный соус", en: "Minced lamb, sumac onions, tomato sauce" },
-      price: 20000, image: "/food/lula.jpg", badges: ["spicy", "smoky", "halal"], weight: "1 six", kcal: 290, time: 15,
-      addons: [onion, non],
-    },
-    {
-      id: "i-shorva", model3d: "/models/shorva.glb", categoryId: "c-shorva", sort: 1, available: true, serves: "1 kishi", suggest: { itemId: "i-non", reason: { uz: "Sho'rvaga issiq non to'g'rab", ru: "Горячая лепёшка к шурпе", en: "Hot bread for the soup" } },
-      name: { uz: "Qo'y sho'rva", ru: "Шурпа", en: "Lamb shurpa" },
-      desc: { uz: "Tiniq sho'rva, qo'y go'shti, kartoshka va sabzi", ru: "Прозрачный бульон, баранина, картофель, морковь", en: "Clear lamb broth with potatoes and carrots" },
-      price: 30000, image: "/food/shorva.jpg", badges: [], weight: "400 ml", kcal: 410, time: 10,
-      addons: [non, onion],
-    },
-    {
-      id: "i-achchiq", model3d: "/models/achchiq.glb", categoryId: "c-salat", sort: 1, available: true,
-      name: { uz: "Achchiq-chuchuk", ru: "Ачичук", en: "Achichuk salad" },
-      desc: { uz: "Pomidor, piyoz va ko'katlar — oshning eng yaxshi hamrohi", ru: "Томаты, лук и зелень — лучший спутник плова", en: "Tomatoes, onions and herbs — plov's best friend" },
-      price: 12000, image: "/food/achchiq.jpg", badges: ["veg"], weight: "250 g", kcal: 60, time: 5,
-    },
-    {
-      id: "i-sezar", model3d: "/models/sezar.glb", categoryId: "c-salat", sort: 2, available: true,
-      name: { uz: "Sezar tovuq bilan", ru: "Цезарь с курицей", en: "Chicken Caesar" },
-      desc: { uz: "Grildagi tovuq, romen, parmezan va suxariklar", ru: "Курица гриль, романо, пармезан и сухарики", en: "Grilled chicken, romaine, parmesan and croutons" },
-      price: 35000, image: "/food/sezar.jpg", badges: [], weight: "280 g", kcal: 430, time: 10,
-    },
-    {
-      id: "i-non", model3d: "/models/non.glb", categoryId: "c-salat", sort: 3, available: true,
-      name: { uz: "Tandir non", ru: "Лепёшка", en: "Tandir bread" },
-      desc: { uz: "Issiq, kunjutli patir non", ru: "Горячая лепёшка с кунжутом", en: "Hot sesame flatbread" },
-      price: 4000, image: "/food/non.jpg", badges: ["veg"], weight: "1 dona", time: 2,
-    },
-    {
-      id: "i-choy", model3d: "/models/choy.glb", categoryId: "c-ichimlik", sort: 1, available: true,
-      name: { uz: "Ko'k choy (choynak)", ru: "Зелёный чай (чайник)", en: "Green tea (pot)" },
-      desc: { uz: "Choynakda, turshak va bodom bilan", ru: "В чайнике, с курагой и миндалём", en: "Teapot served with dried apricots and almonds" },
-      price: 8000, image: "/food/choy.jpg", badges: [], weight: "800 ml", time: 3,
-      addons: [{ id: "a-lemon", name: { uz: "Limon", ru: "Лимон", en: "Lemon" }, price: 3000 }],
-    },
-    {
-      id: "i-limonad", model3d: "/models/limonad.glb", categoryId: "c-ichimlik", sort: 2, available: true,
-      name: { uz: "Yalpizli limonad", ru: "Мятный лимонад", en: "Mint lemonade" },
-      desc: { uz: "Uy limonadi: limon, yalpiz va muz", ru: "Домашний: лимон, мята и лёд", en: "Homemade: lemon, mint and ice" },
-      price: 18000, image: "/food/limonad.jpg", badges: ["new"], weight: "400 ml", time: 3,
-      sizes: [
-        { id: "s-04", name: { uz: "0.4 l", ru: "0.4 л", en: "0.4 l" }, price: 0 },
-        { id: "s-1l", name: { uz: "1 l (grafin)", ru: "1 л (графин)", en: "1 l (jug)" }, price: 22000 },
-      ],
-    },
-    {
-      id: "i-kompot", model3d: "/models/kompot.glb", categoryId: "c-ichimlik", sort: 3, available: true,
-      name: { uz: "Uy kompoti", ru: "Домашний компот", en: "Homemade compote" },
-      desc: { uz: "Olcha va o'rikdan, grafinda", ru: "Из вишни и абрикоса, в графине", en: "Cherry and apricot, served in a jug" },
-      price: 20000, image: "/food/kompot.jpg", badges: [], weight: "1 l", time: 2,
-    },
-    {
-      id: "i-cola", model3d: "/models/cola.glb", categoryId: "c-ichimlik", sort: 4, available: false,
-      name: { uz: "Kola", ru: "Кола", en: "Cola" },
-      desc: { uz: "Muz va limon bilan", ru: "Со льдом и лимоном", en: "With ice and lemon" },
-      price: 10000, image: "/food/cola.jpg", badges: [], weight: "330 ml", time: 1,
-    },
-    {
-      id: "i-napoleon", model3d: "/models/napoleon.glb", categoryId: "c-desert", sort: 1, available: true, stock: 2, suggest: { itemId: "i-choy", reason: { uz: "Shirinlikka choy", ru: "К десерту — чай", en: "Tea with dessert" } },
-      name: { uz: "Napoleon", ru: "Наполеон", en: "Napoleon cake" },
-      desc: { uz: "Qatlama xamir va vanilli krem", ru: "Слоёные коржи и ванильный крем", en: "Puff pastry layers with vanilla custard" },
-      price: 22000, image: "/food/napoleon.jpg", badges: ["hit"], weight: "180 g", kcal: 450, time: 3,
-    },
-    {
-      id: "i-chakchak", model3d: "/models/chakchak.glb", categoryId: "c-desert", sort: 2, available: true,
-      name: { uz: "Chak-chak", ru: "Чак-чак", en: "Chak-chak" },
-      desc: { uz: "Asalli shirinlik, yong'oq bilan", ru: "Медовая сладость с орехами", en: "Honey dessert with walnuts" },
-      price: 18000, image: "/food/chakchak.jpg", badges: [], weight: "200 g", kcal: 520, time: 2,
-    },
-    {
-      id: "i-muz", model3d: "/models/muz.glb", categoryId: "c-desert", sort: 3, available: true,
-      name: { uz: "Muzqaymoq assorti", ru: "Мороженое ассорти", en: "Ice cream trio" },
-      desc: { uz: "Vanil, pista va shokolad", ru: "Ваниль, фисташка и шоколад", en: "Vanilla, pistachio and chocolate" },
-      price: 20000, image: "/food/muzqaymoq.jpg", badges: ["veg"], weight: "3 shar", kcal: 390, time: 2,
-    },
-  ],
-  tables: Array.from({ length: 12 }, (_, i) => ({ id: String(i + 1), name: `Stol ${i + 1}`, zone: i < 8 ? "Zal" : "Ayvon" })),
+  items,
+  tables: Array.from({ length: 12 }, (_, i) => ({ id: String(i + 1), name: `Stol ${i + 1}`, zone: "Zal" })),
 };

@@ -73,9 +73,9 @@ export default function MenuManager() {
       {list.length === 0 ? (
         <Empty icon={<UtensilsCrossed />} title="Taom topilmadi" text="Yangi taom qo'shing" />
       ) : (
-        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((it) => (
-            <div key={it.id} onClick={() => setEdit(it)} className={`flex cursor-pointer items-center gap-3 rounded-2xl bg-white p-2.5 ring-1 ring-line transition hover:ring-brand/40 ${!it.available ? "bg-sand/60" : ""}`}>
+            <div key={it.id} onClick={() => setEdit(it)} className={`flex min-w-0 cursor-pointer items-center gap-2 rounded-2xl bg-white p-2.5 ring-1 ring-line transition hover:ring-brand/40 ${!it.available ? "bg-sand/60" : ""}`}>
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-sand">
                 {it.image ? <img src={it.image} alt="" className={`h-full w-full object-cover ${!it.available ? "grayscale" : ""}`} /> : <ImagePlus className="m-auto mt-5 text-mute" size={22} />}
               </div>

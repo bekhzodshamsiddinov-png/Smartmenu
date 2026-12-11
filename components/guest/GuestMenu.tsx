@@ -5,7 +5,7 @@ import {
   Bell, ChevronLeft, Clock, Flame, Info, Leaf, Minus, Phone, Plus, Receipt, Search, ShoppingBag, Sparkles, Star, Wifi, X, MapPin, ChefHat, Check, Camera, Send, Weight, Zap, Moon, Sun, Box, Users,
 } from "lucide-react";
 import type { Item, Lang, MenuData, Order } from "@/lib/types";
-import { money, tr } from "@/lib/format";
+import { accentVars, money, openNow, tr } from "@/lib/format";
 import { LANGS, t } from "@/lib/i18n";
 
 type CartLine = { key: string; itemId: string; qty: number; sizeId?: string; addonIds: string[]; note?: string };
@@ -166,7 +166,7 @@ export default function GuestMenu({ initial, tableId, sold: initialSold = {} }: 
   }, [lockBody]);
 
   return (
-    <div className={theme === "dark" ? "theme-dark min-h-dvh bg-cream" : "min-h-dvh bg-cream"}>
+    <div className={theme === "dark" ? "theme-dark min-h-dvh bg-cream" : "min-h-dvh bg-cream"} style={accentVars(S.accent)}>
     <div className="mx-auto min-h-dvh max-w-[520px] overflow-x-clip bg-cream pb-32">
       {/* HERO */}
       <header className="relative h-56 overflow-hidden">
@@ -201,11 +201,18 @@ export default function GuestMenu({ initial, tableId, sold: initialSold = {} }: 
         </div>
       </header>
 
-      <div className="flex items-center gap-4 border-b border-line bg-white px-4 py-2.5 text-xs font-semibold text-mute">
-        <span className="flex items-center gap-1"><Clock size={14} /> {S.hours}</span>
-        <span className="flex items-center gap-1 text-ok"><span className="h-2 w-2 rounded-full bg-ok" /> Ochiq</span>
-        {S.wifi && <span className="flex min-w-0 items-center gap-1 truncate"><Wifi size={14} /> <span className="truncate">{S.wifi.split("·")[0]}</span></span>}
-      </div>
+      {(S.hours || S.phone || S.wifi) && (
+        <div className="flex items-center gap-4 border-b border-line bg-white px-4 py-2.5 text-xs font-semibold text-mute">
+          {S.hours && <span className="flex items-center gap-1"><Clock size={14} /> {S.hours}</span>}
+          {S.hours && openNow(S.hours) !== null && (
+            <span className={`flex items-center gap-1 ${openNow(S.hours) ? "text-ok" : "text-red-500"}`}>
+              <span className={`h-2 w-2 rounded-full ${openNow(S.hours) ? "bg-ok" : "bg-red-500"}`} /> {openNow(S.hours) ? t("open", lang) : t("closed", lang)}
+            </span>
+          )}
+          {S.phone && <a href={`tel:${S.phone.replace(/\s/g, "")}`} className="flex items-center gap-1"><Phone size={14} /> {S.phone}</a>}
+          {S.wifi && <span className="flex min-w-0 items-center gap-1 truncate"><Wifi size={14} /> <span className="truncate">{S.wifi.split("·")[0]}</span></span>}
+        </div>
+      )}
 
       {/* STICKY SEARCH + CHIPS */}
       <div className="sticky top-0 z-20 bg-cream/95 pt-3 backdrop-blur-md">
@@ -346,10 +353,10 @@ export default function GuestMenu({ initial, tableId, sold: initialSold = {} }: 
       {sheet === "info" && (
         <Sheet onClose={() => setSheet(null)} title={t("info", lang)}>
           <div className="space-y-2 p-4">
-            <InfoRow icon={<Clock size={18} />} label={t("hours", lang)} value={S.hours} />
-            <InfoRow icon={<MapPin size={18} />} label={t("address", lang)} value={S.address} />
+            {S.hours && <InfoRow icon={<Clock size={18} />} label={t("hours", lang)} value={S.hours} />}
+            {S.address && <InfoRow icon={<MapPin size={18} />} label={t("address", lang)} value={S.address} />}
             {S.wifi && <InfoRow icon={<Wifi size={18} />} label={t("wifi", lang)} value={S.wifi} />}
-            <a href={`tel:${S.phone.replace(/\s/g, "")}`}><InfoRow icon={<Phone size={18} />} label={t("phone", lang)} value={S.phone} /></a>
+            {S.phone && <a href={`tel:${S.phone.replace(/\s/g, "")}`}><InfoRow icon={<Phone size={18} />} label={t("phone", lang)} value={S.phone} /></a>}
             <div className="flex gap-2 pt-2">
               {S.instagram && <a href={`https://instagram.com/${S.instagram}`} target="_blank" className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-sand py-3 text-sm font-bold"><Camera size={18} /> Instagram</a>}
               {S.telegram && <a href={`https://t.me/${S.telegram}`} target="_blank" className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-sand py-3 text-sm font-bold"><Send size={18} /> Telegram</a>}

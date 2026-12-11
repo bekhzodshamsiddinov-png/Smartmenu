@@ -1,0 +1,250 @@
+[
+ {
+  "slug": "fries-classic",
+  "src": "cone_1",
+  "kind": "solid",
+  "phi": 12,
+  "w": 0.12
+ },
+ {
+  "slug": "fries-spicy",
+  "src": "cone_2",
+  "kind": "solid",
+  "phi": 12,
+  "w": 0.12
+ },
+ {
+  "slug": "fries-sausage",
+  "src": "cone_3",
+  "kind": "solid",
+  "phi": 12,
+  "w": 0.12
+ },
+ {
+  "slug": "fries-chicken-stick",
+  "src": "cone_4",
+  "kind": "solid",
+  "phi": 12,
+  "w": 0.12
+ },
+ {
+  "slug": "fries-special",
+  "src": "cone_5",
+  "kind": "solid",
+  "phi": 12,
+  "w": 0.12
+ },
+ {
+  "slug": "loaded-cheese",
+  "src": "loaded_1",
+  "kind": "relief",
+  "phi": 35,
+  "w": 0.21,
+  "thick": 0.32,
+  "round": 0.2
+ },
+ {
+  "slug": "loaded-chicken",
+  "src": "loaded_2",
+  "kind": "relief",
+  "phi": 35,
+  "w": 0.21,
+  "thick": 0.32,
+  "round": 0.2
+ },
+ {
+  "slug": "loaded-sausage",
+  "src": "loaded_3",
+  "kind": "relief",
+  "phi": 35,
+  "w": 0.21,
+  "thick": 0.32,
+  "round": 0.2
+ },
+ {
+  "slug": "loaded-fries",
+  "src": "loaded_4",
+  "kind": "relief",
+  "phi": 35,
+  "w": 0.21,
+  "thick": 0.32,
+  "round": 0.2
+ },
+ {
+  "slug": "loaded-teriyaki",
+  "src": "loaded_5",
+  "kind": "relief",
+  "phi": 35,
+  "w": 0.21,
+  "thick": 0.32,
+  "round": 0.2
+ },
+ {
+  "slug": "box-chicken-cheese",
+  "src": "box_1",
+  "kind": "vessel",
+  "phi": 30,
+  "w": 0.15,
+  "fill": 0.04
+ },
+ {
+  "slug": "box-beef-rice",
+  "src": "box_2",
+  "kind": "vessel",
+  "phi": 30,
+  "w": 0.15,
+  "fill": 0.04
+ },
+ {
+  "slug": "box-beef",
+  "src": "box_3",
+  "kind": "vessel",
+  "phi": 30,
+  "w": 0.15,
+  "fill": 0.04
+ },
+ {
+  "slug": "box-crispy-chicken",
+  "src": "box_4",
+  "kind": "vessel",
+  "phi": 30,
+  "w": 0.15,
+  "fill": 0.04
+ },
+ {
+  "slug": "chicken-burger",
+  "src": "box_5",
+  "kind": "solid",
+  "phi": 10,
+  "w": 0.12
+ },
+ {
+  "slug": "ciabatta-chicken",
+  "src": "row4_1",
+  "kind": "relief",
+  "phi": 25,
+  "w": 0.23,
+  "thick": 0.5,
+  "round": 0.3
+ },
+ {
+  "slug": "ciabatta-beef",
+  "src": "row4_2",
+  "kind": "relief",
+  "phi": 25,
+  "w": 0.23,
+  "thick": 0.5,
+  "round": 0.3
+ },
+ {
+  "slug": "fries-dog",
+  "src": "row4_3",
+  "kind": "relief",
+  "phi": 45,
+  "w": 0.21,
+  "thick": 0.3,
+  "round": 0.22
+ },
+ {
+  "slug": "kebab-dog",
+  "src": "row4_4",
+  "kind": "relief",
+  "phi": 45,
+  "w": 0.2,
+  "thick": 0.3,
+  "round": 0.22
+ },
+ {
+  "slug": "chicken-stick",
+  "src": "row4_5",
+  "kind": "relief",
+  "phi": 25,
+  "w": 0.2,
+  "thick": 0.4,
+  "round": 0.2
+ },
+ {
+  "slug": "sauce-berlin",
+  "src": "sauce_1",
+  "kind": "vessel",
+  "phi": 22,
+  "w": 0.09,
+  "fill": 0.32,
+  "pool": [
+   0.25,
+   0.28,
+   0.75,
+   0.6
+  ]
+ },
+ {
+  "slug": "sauce-burger",
+  "src": "sauce_2",
+  "kind": "vessel",
+  "phi": 22,
+  "w": 0.09,
+  "fill": 0.32,
+  "pool": [
+   0.22,
+   0.25,
+   0.78,
+   0.6
+  ]
+ },
+ {
+  "slug": "sauce-mayo-ketchup",
+  "src": "sauce_3",
+  "kind": "vessel",
+  "phi": 22,
+  "w": 0.09,
+  "fill": 0.32,
+  "pool": [
+   0.4,
+   0.14,
+   0.85,
+   0.6
+  ]
+ },
+ {
+  "slug": "sauce-bbq",
+  "src": "sauce_5",
+  "kind": "vessel",
+  "phi": 22,
+  "w": 0.09,
+  "fill": 0.32,
+  "pool": [
+   0.22,
+   0.25,
+   0.78,
+   0.6
+  ]
+ },
+ {
+  "slug": "sauce-truffle",
+  "src": "sauce_6",
+  "kind": "vessel",
+  "phi": 22,
+  "w": 0.09,
+  "fill": 0.32,
+  "pool": [
+   0.25,
+   0.28,
+   0.75,
+   0.6
+  ]
+ },
+ {
+  "slug": "sauce-mayo",
+  "src": "sauce_7",
+  "kind": "vessel",
+  "phi": 22,
+  "w": 0.09,
+  "fill": 0.32,
+  "pool": [
+   0.25,
+   0.28,
+   0.75,
+   0.6
+  ]
+ }
+]

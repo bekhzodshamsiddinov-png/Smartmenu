@@ -26,10 +26,32 @@ export default function SettingsPage() {
           <p className="font-display font-extrabold">Restoran</p>
           <Field label="Muqova rasmi"><ImageUpload value={s.cover} onChange={(u) => set("cover", u)} aspect="aspect-[16/7]" /></Field>
           <div className="grid grid-cols-[84px_1fr] gap-3">
-            <Field label="Logo"><input value={s.logo.startsWith("http") || s.logo.startsWith("/") ? "🖼" : s.logo} onChange={(e) => set("logo", e.target.value)} className={`${inputCls} text-center text-2xl`} /></Field>
+            <Field label="Logo">
+              {s.logo.startsWith("http") || s.logo.startsWith("/") || s.logo.startsWith("data:") ? (
+                <ImageUpload value={s.logo} onChange={(u) => set("logo", u)} aspect="aspect-square" />
+              ) : (
+                <div className="space-y-1">
+                  <input value={s.logo} onChange={(e) => set("logo", e.target.value)} className={`${inputCls} text-center text-2xl`} />
+                  <ImageUpload value="" onChange={(u) => set("logo", u)} aspect="aspect-square" />
+                </div>
+              )}
+            </Field>
             <Field label="Nomi"><input value={s.name} onChange={(e) => set("name", e.target.value)} className={inputCls} /></Field>
           </div>
           <Field label="Shior (UZ)"><input value={s.tagline.uz} onChange={(e) => set("tagline", { ...s.tagline, uz: e.target.value })} className={inputCls} /></Field>
+          <div>
+            <p className="mb-1.5 text-sm font-bold text-mute">Brend rangi</p>
+            <div className="flex flex-wrap items-center gap-2">
+              {["#E8590C", "#1F6B5C", "#B91C1C", "#1D4ED8", "#7C3AED", "#BE185D", "#B45309", "#111827"].map((c) => (
+                <button key={c} type="button" onClick={() => set("accent", c)} aria-label={c} className={`h-9 w-9 rounded-full ring-offset-2 transition ${s.accent?.toLowerCase() === c.toLowerCase() ? "ring-2 ring-ink" : ""}`} style={{ background: c }} />
+              ))}
+              <label className="flex h-9 items-center gap-2 rounded-full bg-sand px-3 text-sm font-bold">
+                <input type="color" value={s.accent || "#E8590C"} onChange={(e) => set("accent", e.target.value)} className="h-6 w-6 cursor-pointer rounded-full border-0 bg-transparent p-0" />
+                Boshqa
+              </label>
+            </div>
+            <p className="mt-1 text-xs text-mute">Mijoz menyusi va admin panel tugmalari shu rangda bo'ladi</p>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Shior (RU)"><input value={s.tagline.ru} onChange={(e) => set("tagline", { ...s.tagline, ru: e.target.value })} className={inputCls} /></Field>
             <Field label="Shior (EN)"><input value={s.tagline.en} onChange={(e) => set("tagline", { ...s.tagline, en: e.target.value })} className={inputCls} /></Field>
