@@ -1,5 +1,5 @@
 import "server-only";
-import { get, put, BlobPreconditionFailedError } from "@vercel/blob";
+import { get, head, put, BlobPreconditionFailedError } from "@vercel/blob";
 import { seedMenu } from "./seed";
 import type { Call, MenuData, Order } from "./types";
 
@@ -24,14 +24,16 @@ async function readDoc<T>(path: string): Promise<{ data: T | null; etag: string 
     return v ? { data: JSON.parse(v.body) as T, etag: v.etag } : { data: null, etag: null };
   }
   const cached = cache.get(key);
-  const res = await get(key, { access: "private", useCache: false, ifNoneMatch: cached?.etag });
+  // identity encoding: a compressed CDN response carries a weak ETag that put({ ifMatch }) never matches
+  const res = await get(key, { access: "private", useCache: false, ifNoneMatch: cached?.etag, headers: { "Accept-Encoding": "identity" } });
   if (!res) return { data: null, etag: null };
   if (res.statusCode === 304 && cached) return { data: structuredClone(cached.data) as T, etag: cached.etag };
   if (!res.stream) return { data: null, etag: null };
   const text = await new Response(res.stream).text();
   const data = JSON.parse(text) as T;
-  cache.set(key, { etag: res.blob.etag, data });
-  return { data: structuredClone(data), etag: res.blob.etag };
+  const etag = strongEtag(res.blob.etag);
+  cache.set(key, { etag, data });
+  return { data: structuredClone(data), etag };
 }
 
 async function writeDoc(path: string, data: unknown, etag: string | null): Promise<void> {
@@ -52,16 +54,24 @@ async function writeDoc(path: string, data: unknown, etag: string | null): Promi
       cacheControlMaxAge: 60,
       ...(etag ? { ifMatch: etag } : {}),
     });
-    const newEtag = (r as unknown as { etag?: string }).etag;
+    const newEtag = strongEtag((r as unknown as { etag?: string }).etag);
     if (newEtag) cache.set(key, { etag: newEtag, data: JSON.parse(body) });
     else cache.delete(key);
   } catch (e) {
-    if (e instanceof BlobPreconditionFailedError) throw new Conflict();
+    if (e instanceof BlobPreconditionFailedError) {
+      try {
+        const h = await head(key);
+        console.warn(`[store] precondition failed for ${path}: sent ${etag} server ${h.etag}`);
+      } catch {}
+      throw new Conflict();
+    }
     throw e;
   }
 }
 
 class Conflict extends Error {}
+
+const strongEtag = (e?: string | null) => (e || "").replace(/^W\//, "");
 
 /** Read-modify-write with retries on concurrent modification. */
 async function mutate<T, R>(path: string, init: () => T, fn: (doc: T) => R): Promise<R> {
